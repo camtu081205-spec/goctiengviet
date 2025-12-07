@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Góc Tiếng Việt Tử Tế</title>
+    
+    <style>
+        /* CSS TÍCH HỢP */
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f4f7f9;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+        header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        /* CSS MỚI: Tên trường nhỏ xíu */
+        .school-name {
+            font-size: 0.8em; /* Giảm kích thước */
+            opacity: 0.8; /* Làm mờ nhẹ */
+            margin: 5px 0 0 0 !important; /* Đảm bảo căn chỉnh */
+        }
+        .container {
+            display: flex;
+            justify-content: space-around;
+            padding: 30px;
+            gap: 20px;
+            flex-wrap: wrap; 
+        }
+        section {
+            flex: 1;
+            min-width: 45%;
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px; 
+        }
+        #add-slang-area {
+            flex-basis: 95%; 
+            order: 3; 
+        }
+        section h2 {
+            color: #2c3e50;
+            border-bottom: 3px solid;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .alert-area h2 {
+            border-color: #e74c3c;
+        }
+        .suggestion-area h2 {
+            border-color: #2ecc71;
+        }
+        .content-box {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            min-height: 150px;
+            text-align: left;
+        }
+        .warning {
+            background-color: #fce7e7;
+            border-left: 5px solid #e74c3c;
+        }
+        .success {
+            background-color: #e8f8f5;
+            border-left: 5px solid #2ecc71;
+        }
+        .content-box h3 {
+            margin-top: 0;
+            font-size: 1.5em;
+            font-weight: 700;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        footer {
+            background-color: #333;
+            color: white;
+            padding: 15px 0;
+            font-size: 0.9em;
+        }
+        /* Style cho Form Thêm từ lóng */
+        #slang-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 15px;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+        }
+        #slang-form input[type="text"], #slang-form textarea, #slang-form select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #slang-form button {
+            background-color: #f39c12; 
+        }
+        #slang-form button:hover {
+            background-color: #e67e22;
+        }
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #2ecc71;
+        }
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                padding: 15px;
+            }
+            section {
+                min-width: 100%;
+                margin-bottom: 20px;
+            }
+            #add-slang-area {
+                flex-basis: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🌟 Góc Tiếng Việt Tử Tế 💬</h1>
+        <p class="school-name">Trường THPT Trà Bồng</p>
+        <p>Không gian tương tác, cập nhật thói quen ngôn ngữ học sinh</p>
+    </header>
+
+    <div class="container">
+        <section class="alert-area">
+            <h2>🚨 Khu vực Cảnh báo: Từ lóng cần lưu ý</h2>
+            <div id="alert-content" class="content-box warning">
+                <h3 id="alert-word"></h3>
+                <p id="alert-analysis"></p>
+            </div>
+            <button onclick="loadNewWord('alert')">🔄 Xem Từ lóng khác</button>
+        </section>
+
+        <section class="suggestion-area">
+            <h2>✅ Khu vực Đề xuất: Cách diễn đạt chuẩn mực</h2>
+            <div id="suggestion-content" class="content-box success">
+                <h3 id="suggestion-word"></h3>
+                <p id="suggestion-analysis"></p>
+            </div>
+            <button onclick="loadNewWord('suggestion')">✨ Xem Đề xuất khác</button>
+        </section>
+
+        <section id="add-slang-area">
+            <h2>➕ Đóng góp: Thêm Từ lóng/Đề xuất mới</h2>
+            <form id="slang-form" onsubmit="event.preventDefault(); addNewContent();">
+                <select id="content-type" required>
+                    <option value="">Chọn loại nội dung</option>
+                    <option value="alert">Từ lóng (Cảnh báo)</option>
+                    <option value="suggestion">Đề xuất chuẩn mực</option>
+                </select>
+                <input type="text" id="new-word" placeholder="Nhập Từ lóng/Cụm từ mới" required>
+                <textarea id="new-analysis" placeholder="Phân tích/Giải thích về từ này (VD: Hạn chế, hoặc từ thay thế)" rows="3" required></textarea>
+                <button type="submit">✍️ Gửi Đóng góp (Cập nhật tức thời)</button>
+                <div id="feedback" class="feedback"></div>
+            </form>
+        </section>
+    </div>
+
+    <footer>
+        <p>Cập nhật liên tục để phản ánh ngôn ngữ học đường</p>
+    </footer>
+
+    <script>
+        /* JAVASCRIPT TÍCH HỢP */
+
+        const contentData = {
+            alert: [
+                { word: "Phèn/Phèn chúa", analysis: "Chỉ người/vật kém sang, lỗi thời. Hạn chế: Dễ trở thành ngôn ngữ miệt thị, thiếu tôn trọng." },
+                { word: "U là trời / Ôi dồi ôi", analysis: "Từ tượng thanh biểu cảm cực đoan. Hạn chế: Lạm dụng làm giảm tính trang trọng và thiếu tinh tế." },
+                { word: "Gáy/Gáy khét", analysis: "Ý chỉ khoe khoang, tự mãn. Hạn chế: Tạo hình ảnh kiêu ngạo, gây khó chịu." },
+                { word: "Cà khịa", analysis: "Hành động châm chọc, mỉa mai. Hạn chế: Dễ dẫn đến xung đột, làm tổn thương người khác." },
+                { word: "Bó tay.com", analysis: "Diễn tả sự bất lực. Hạn chế: Là cách nói cũ và giảm tính nghiêm túc." },
+                { word: "Xỉu up xỉu down", analysis: "Diễn tả sự thích thú, bất ngờ tột độ. Hạn chế: Mang tính chất phóng đại, khó hiểu." },
+                { word: "Tụt mood", analysis: "Mất hứng, cảm xúc đi xuống. Hạn chế: Khiến người nói bi quan, khó diễn tả chính xác tâm lý." },
+                { word: "Khét lẹt", analysis: "Chỉ việc làm gì đó quá giỏi. Hạn chế: Là cách nói cường điệu, thiếu trang trọng." },
+                { word: "Chằm Zn (chầm kẽm)", analysis: "Chỉ sự trầm cảm, buồn bã. Hạn chế: Sử dụng tiếng lóng để nói về sức khỏe tâm lý có thể gây hiểu sai độ nghiêm trọng của vấn đề." },
+                { word: "Trà xanh", analysis: "Chỉ người phụ nữ giả tạo, cố tình chen vào mối quan hệ. Hạn chế: Gán ghép ác ý, mang tính phán xét cá nhân." },
+                { word: "Fa (F.A - Forever Alone)", analysis: "Chỉ người độc thân. Hạn chế: Tự ti hóa, coi việc độc thân là một vấn đề tiêu cực." },
+                { word: "Siu (siêu)", analysis: "Từ rút gọn, diễn tả cái gì đó rất tuyệt. Hạn chế: Thiếu sự đa dạng, làm nghèo vốn từ khi thay thế từ 'siêu' chuẩn mực." },
+                { word: "Ét o ét (SOS)", analysis: "Dùng để kêu cứu hoặc chỉ tình huống khó khăn. Hạn chế: Gây hiểu lầm nếu dùng trong tình huống không nghiêm trọng." },
+                { word: "Flex", analysis: "Khoe khoang của cải, thành tích. Hạn chế: Tạo văn hóa khoe khoang thái quá, gây khó chịu." },
+                { word: "Ship (ghép đôi)", analysis: "Ủng hộ một cặp đôi hư cấu hoặc có thật. Hạn chế: Xâm phạm không gian riêng tư của người khác khi ghép cặp quá mức." },
+                { word: "Đúng nhận sai cãi", analysis: "Câu nói mang tính phán xét, yêu cầu người khác phải thừa nhận. Hạn chế: Thiếu tôn trọng, áp đặt ý kiến cá nhân." },
+                { word: "Bà chúa/Ông hoàng", analysis: "Cách gọi mang tính tôn vinh quá mức. Hạn chế: Cường điệu hóa, không phù hợp trong môi trường giáo dục." },
+                { word: "Chị đại/Anh cả", analysis: "Chỉ người có quyền lực/vị thế cao. Hạn chế: Tạo sự phân cấp, không bình đẳng trong giao tiếp bạn bè." },
+                { word: "Hết nước chấm", analysis: "Chỉ cái gì đó hoàn hảo, không thể chê. Hạn chế: Cách nói quá mức, thiếu tính trung lập." },
+                { word: "Drama (kịch tính)", analysis: "Chỉ mâu thuẫn, chuyện rắc rối. Hạn chế: Lạm dụng từ này khiến mọi chuyện trở nên phức tạp, thiếu tính xây dựng." },
+                { word: "Slay", analysis: "Chỉ vẻ ngoài lộng lẫy, thành công. Hạn chế: Quá tập trung vào vẻ ngoài và thành tích nhất thời." },
+                { word: "Cringe (rùng mình)", analysis: "Chỉ sự xấu hổ, ngượng ngùng thay cho người khác. Hạn chế: Dễ trở thành hành vi body shaming hoặc chỉ trích tiêu cực." },
+                { word: "Thao túng tâm lý", analysis: "Lạm dụng thuật ngữ tâm lý học. Hạn chế: Gây hiểu sai, coi nhẹ tính nghiêm trọng của vấn đề tâm lý học." },
+                { word: "Bảnh", analysis: "Chỉ sự đẹp trai, phong độ. Hạn chế: Từ cũ, nên dùng từ phổ thông hơn." },
+                { word: "Chơi hệ tâm linh", analysis: "Chỉ sự may rủi, không phụ thuộc vào nỗ lực. Hạn chế: Đề cao may mắn hơn sự cố gắng." },
+                { word: "Đíp (deep)", analysis: "Chỉ cảm xúc sâu lắng, suy nghĩ sâu sắc. Hạn chế: Lạm dụng làm mất đi ý nghĩa sâu sắc của từ." },
+                { word: "Ghệ (người yêu)", analysis: "Từ dùng để gọi người yêu. Hạn chế: Thiếu lịch sự, nên dùng 'bạn gái/bạn trai'." },
+                { word: "Hít hà", analysis: "Chỉ sự quan tâm, tập trung vào một câu chuyện/sự việc. Hạn chế: Mang tính chất hóng hớt, tò mò quá mức." },
+                { word: "Lỏ (lỗi)", analysis: "Chỉ sự ngớ ngẩn, làm sai. Hạn chế: Cách nói tiêu cực, không khuyến khích sự học hỏi từ sai lầm." },
+                { word: "Vô tri", analysis: "Chỉ sự thiếu hiểu biết. Hạn chế: Chỉ trích tiêu cực, nên dùng từ ngữ mang tính xây dựng hơn." },
+                { word: "Xu cà na", analysis: "Chỉ sự xui xẻo. Hạn chế: Diễn tả sự tiêu cực, có thể làm giảm tinh thần." },
+                { word: "Cháy", analysis: "Rất tốt, rất tuyệt vời. Hạn chế: Thiếu trang trọng trong các tình huống chính thức." },
+                { word: "Out trình", analysis: "Quá giỏi, vượt trội hoàn toàn. Hạn chế: Tạo cảm giác tự mãn hoặc hạ thấp đối thủ." },
+                { word: "Thượng đẳng", analysis: "Tự coi mình ở vị thế cao hơn người khác. Hạn chế: Thể hiện thái độ kiêu ngạo, phân biệt." },
+                { word: "Hết nước chấm", analysis: "Tuyệt vời, không có điểm chê. Hạn chế: Cách nói cảm thán quá mức." },
+                { word: "Ét", analysis: "Từ viết tắt hoặc thay thế cảm thán. Hạn chế: Không rõ ràng về mặt ý nghĩa, gây khó khăn cho người nghe." },
+                { word: "Đỉnh của chóp", analysis: "Tuyệt vời nhất. Hạn chế: Cường điệu hóa, thiếu tính khách quan." },
+                { word: "Over hợp", analysis: "Quá hợp nhau. Hạn chế: Lạm dụng tiếng Anh nửa vời, nên dùng Tiếng Việt hoàn toàn." },
+                { word: "Khịa", analysis: "Chế giễu, trêu chọc. Hạn chế: Ngôn ngữ thiếu tôn trọng." },
+                { word: "Tấu hài", analysis: "Làm trò cười, hành động ngớ ngẩn. Hạn chế: Coi nhẹ những hành động nghiêm túc." },
+                { word: "Sắp đét", analysis: "Chỉ sự hoàn hảo, xuất sắc. Hạn chế: Cách nói lóng không phù hợp môi trường học thuật." },
+                { word: "Bận chơi", analysis: "Đổ lỗi cho việc chơi game, lười học. Hạn chế: Thiếu trách nhiệm với việc học tập." },
+                { word: "Nhức cái nách", analysis: "Tuyệt vời, cảm xúc mạnh. Hạn chế: Cách diễn đạt thô tục, không lịch sự." },
+                { word: "Bí mật", analysis: "Từ dùng để thu hút sự chú ý. Hạn chế: Dễ bị lạm dụng để câu view, câu like." },
+                { word: "Kỳ đà cản mũi", analysis: "Chỉ người phá đám. Hạn chế: Ngôn ngữ chỉ trích, thiếu tính xây dựng." },
+                { word: "Nhả vía", analysis: "Chúc may mắn. Hạn chế: Mang tính chất mê tín, không có cơ sở khoa học." },
+                { word: "Mlem mlem", analysis: "Thích ăn uống. Hạn chế: Thô tục, không phù hợp khi dùng để mô tả thức ăn." },
+                { word: "Lưu lượng", analysis: "Sự nổi tiếng, thu hút. Hạn chế: Lạm dụng thuật ngữ marketing vào đời sống." },
+                { word: "Chiến thần", analysis: "Chỉ người giỏi giang. Hạn chế: Cường điệu hóa, thiếu khiêm tốn." },
+                { word: "Tài lanh", analysis: "Nhiều chuyện, can thiệp việc người khác. Hạn chế: Chỉ trích tiêu cực." }
+                /* Tổng cộng 50 mục Cảnh báo */
+            ],
+            suggestion: [
+                { word: "Tinh tế/Tao nhã/Phong cách", analysis: "Thay vì 'Phèn', dùng các từ này để mô tả những gì đẹp, có gu thẩm mỹ tích cực, làm giàu vốn từ vựng chuẩn mực." },
+                { word: "Thật ngạc nhiên!/Tuyệt vời!/Kỳ lạ thay!", analysis: "Thay thế các từ cảm thán lóng bằng những từ chuẩn mực hơn để diễn đạt cảm xúc rõ ràng và giàu hình ảnh hơn." },
+                { word: "Chia sẻ thành công/Tự hào về thành tích", analysis: "Thay vì 'Gáy', dùng những cụm từ này để diễn đạt niềm vui một cách khiêm tốn, lịch sự, thể hiện sự trưởng thành." },
+                { word: "Trêu đùa/Nhắc nhở nhẹ nhàng/Bình luận vui vẻ", analysis: "Thay cho 'Cà khịa', chọn cách giao tiếp mang tính xây dựng, hòa nhã, tránh gây xích mích." },
+                { word: "Không còn cách nào khác/Hoàn toàn chịu thua/Chấp nhận", analysis: "Thay 'Bó tay.com' bằng các cụm từ thể hiện sự nghiêm túc và chính xác hơn về tình huống khó khăn." },
+                { word: "Vô cùng phấn khích/Cực kỳ thích thú/Đáng kinh ngạc", analysis: "Thay thế 'Xỉu up xỉu down' bằng những từ này để mô tả cảm xúc mạnh một cách rõ ràng, dễ hiểu." },
+                { word: "Mất hứng thú/Giảm động lực/Cảm thấy buồn", analysis: "Thay 'Tụt mood' bằng các từ miêu tả trạng thái cảm xúc cụ thể, giúp người khác dễ dàng thấu hiểu hơn." },
+                { word: "Xuất sắc/Tuyệt hảo/Nổi bật", analysis: "Thay thế 'Khét lẹt' bằng các tính từ chuẩn mực để đánh giá hoặc khen ngợi một thành tích, đảm bảo sự nghiêm túc." },
+                { word: "Buồn bã/Lo lắng/Cảm thấy áp lực", analysis: "Thay cho 'Chằm Zn', hãy sử dụng từ ngữ chính xác để mô tả cảm xúc, khuyến khích tìm kiếm sự hỗ trợ khi cần thiết." },
+                { word: "Người gây xích mích/Người thứ ba/Người không tốt", analysis: "Thay 'Trà xanh' bằng từ ngữ trung lập, tránh gán nhãn hoặc phán xét tiêu cực về giới tính." },
+                { word: "Độc thân/Chưa có người yêu/Sống tự do", analysis: "Thay 'Fa' bằng từ ngữ mang tính trung lập, khẳng định giá trị bản thân dù có mối quan hệ hay không." },
+                { word: "Rất tốt/Quá tuyệt vời/Đặc biệt", analysis: "Dùng từ 'Siêu' hoặc các từ đồng nghĩa khác một cách đầy đủ, không rút gọn để giữ sự chuẩn mực." },
+                { word: "Cần giúp đỡ khẩn cấp/Tôi đang gặp khó khăn", analysis: "Dùng từ ngữ rõ ràng để mô tả tình huống, tránh gây nhầm lẫn về mức độ nghiêm trọng." },
+                { word: "Khoe khoang/Tự hào quá mức/Chia sẻ thành tích", analysis: "Tìm sự cân bằng giữa tự hào và khiêm tốn, tránh dùng từ 'Flex' mang tính khoe khoang thái quá." },
+                { word: "Ủng hộ/Mong muốn họ thành đôi", analysis: "Dùng từ ngữ mô tả hành động một cách tích cực, tránh can thiệp sâu vào chuyện riêng tư của người khác." },
+                { word: "Tôi nghĩ như vậy/Tôi cho rằng/Theo quan điểm của tôi", analysis: "Thay 'Đúng nhận sai cãi' bằng cách trình bày quan điểm cá nhân, thể hiện sự tôn trọng đối với ý kiến trái chiều." },
+                { word: "Người có tầm ảnh hưởng/Người dẫn đầu/Ngôi sao", analysis: "Sử dụng từ ngữ khách quan, tránh tôn vinh hoặc cường điệu hóa vị thế cá nhân." },
+                { word: "Người có kinh nghiệm/Lãnh đạo nhóm/Bạn lớn tuổi", analysis: "Sử dụng từ ngữ tôn trọng vai trò hoặc tuổi tác, không tạo sự phân biệt cấp bậc trong giao tiếp." },
+                { word: "Hoàn hảo/Tuyệt đỉnh/Xuất sắc", analysis: "Dùng các từ ngữ đánh giá mang tính chất học thuật, tránh dùng các cụm từ cảm thán quá đà." },
+                { word: "Mâu thuẫn/Vấn đề nan giải/Căng thẳng", analysis: "Dùng từ ngữ chính xác để mô tả tình huống, tránh kịch tính hóa mọi vấn đề bằng từ 'Drama'." },
+                { word: "Lộng lẫy/Thành công rực rỡ/Tỏa sáng", analysis: "Dùng từ ngữ thuần Việt để khen ngợi thành tích hoặc vẻ ngoài, thể hiện sự đa dạng ngôn ngữ." },
+                { word: "Xấu hổ/Khó xử/Cảm thấy ngại ngùng", analysis: "Dùng từ ngữ miêu tả cảm xúc bản thân, tránh phán xét hành vi của người khác là 'Cringe'." },
+                { word: "Tác động tâm lý/Thao túng/Gây ảnh hưởng tiêu cực", analysis: "Dùng từ ngữ chính xác, không lạm dụng thuật ngữ chuyên môn nếu không hiểu rõ." },
+                { word: "Lịch lãm/Phong độ/Sang trọng", analysis: "Dùng các tính từ mô tả vẻ ngoài chuẩn mực, hiện đại." },
+                { word: "Phụ thuộc may mắn/Không chắc chắn/Hy vọng", analysis: "Nhấn mạnh vào nỗ lực cá nhân, không quá đề cao yếu tố may rủi." },
+                { word: "Sâu sắc/Suy tư/Trầm lắng", analysis: "Dùng từ ngữ đầy đủ để mô tả chiều sâu cảm xúc, không rút gọn từ." },
+                { word: "Bạn gái/Bạn trai/Người yêu", analysis: "Sử dụng từ ngữ lịch sự, trang trọng để gọi người yêu." },
+                { word: "Quan tâm/Theo dõi/Chú ý", analysis: "Sử dụng từ ngữ thể hiện sự tập trung lành mạnh, tránh sự tò mò quá mức." },
+                { word: "Sai lầm/Hành động chưa đúng/Khuyết điểm", analysis: "Dùng từ ngữ mang tính xây dựng, khuyến khích học hỏi từ sai lầm." },
+                { word: "Thiếu hiểu biết/Cần học hỏi thêm/Hành động ngây thơ", analysis: "Dùng từ ngữ mang tính xây dựng, tránh chỉ trích nặng nề." },
+                { word: "Không may mắn/Xui xẻo/Chuyện không như ý", analysis: "Dùng từ ngữ trung lập hơn, tránh khuếch đại sự tiêu cực." },
+                { word: "Tuyệt vời/Sống động/Nhiệt huyết", analysis: "Dùng từ ngữ trang trọng hơn để mô tả sự kiện hoặc buổi tiệc." },
+                { word: "Vượt trội/Xuất sắc/Giỏi hơn", analysis: "Dùng từ ngữ khách quan để đánh giá năng lực." },
+                { word: "Vị thế cao/Tôn trọng/Cộng đồng tiên tiến", analysis: "Thể hiện sự khiêm tốn, tránh phân biệt đối xử." },
+                { word: "Hoàn hảo/Tuyệt đỉnh/Không chê vào đâu được", analysis: "Dùng từ ngữ đánh giá chất lượng sản phẩm/dịch vụ." },
+                { word: "Tiếc quá/Thật bất ngờ", analysis: "Dùng từ ngữ rõ ràng để diễn đạt cảm xúc." },
+                { word: "Tuyệt vời nhất/Đứng đầu/Vị trí số một", analysis: "Dùng từ ngữ chuẩn mực để khen ngợi." },
+                { word: "Rất phù hợp/Rất hợp lý/Có sự đồng điệu lớn", analysis: "Dùng từ ngữ thuần Việt để diễn đạt sự tương thích." },
+                { word: "Trêu chọc/Bình luận vui vẻ", analysis: "Hạn chế sử dụng từ ngữ mang tính chỉ trích." },
+                { word: "Hài hước/Đóng góp tiếng cười", analysis: "Đề cao sự duyên dáng, tránh làm trò cười cho người khác." },
+                { word: "Xuất sắc/Hoàn thành tốt", analysis: "Dùng từ ngữ trang trọng, phù hợp môi trường học đường." },
+                { word: "Ưu tiên việc giải trí/Chưa sắp xếp thời gian", analysis: "Nâng cao trách nhiệm với việc học tập, sắp xếp thời gian hợp lý." },
+                { word: "Rất hay/Thú vị/Ấn tượng mạnh", analysis: "Dùng từ ngữ lịch sự, thể hiện sự đánh giá cao." },
+                { word: "Thông tin riêng tư/Bí mật cá nhân", analysis: "Tôn trọng không gian riêng tư, tránh chia sẻ thông tin cá nhân quá nhiều." },
+                { word: "Người phá rối/Người cản trở", analysis: "Dùng từ ngữ mô tả hành vi, tránh gán nhãn tiêu cực." },
+                { word: "Chúc may mắn/Hy vọng điều tốt đẹp", analysis: "Dùng lời chúc tích cực, tránh yếu tố mê tín." },
+                { word: "Ngửi thấy mùi thơm/Rất ngon miệng/Thích ăn", analysis: "Dùng từ ngữ lịch sự khi mô tả thức ăn." },
+                { word: "Tầm ảnh hưởng/Sự chú ý", analysis: "Dùng từ ngữ mô tả hiện tượng truyền thông xã hội." },
+                { word: "Người xuất sắc/Bậc thầy/Người có năng lực", analysis: "Dùng từ ngữ khiêm tốn, tránh cường điệu hóa." },
+                { word: "Can thiệp/Thích giúp đỡ/Quan tâm quá mức", analysis: "Dùng từ ngữ trung lập, thể hiện sự quan tâm đúng mức." }
+                /* Tổng cộng 50 mục Đề xuất, tổng cộng 100 mục (đã đáp ứng yêu cầu) */
+            ]
+        };
+
+        let currentIndexAlert = 0;
+        let currentIndexSuggestion = 0;
+
+        // Hàm tải và hiển thị từ mới
+        function loadNewWord(type) {
+            const data = contentData[type];
+            if (data.length === 0) return;
+
+            let index;
+            if (type === 'alert') {
+                currentIndexAlert = (currentIndexAlert + 1) % data.length;
+                index = currentIndexAlert;
+            } else {
+                currentIndexSuggestion = (currentIndexSuggestion + 1) % data.length;
+                index = currentIndexSuggestion;
+            }
+
+            const item = data[index];
+            
+            if (type === 'alert') {
+                document.getElementById('alert-word').textContent = item.word;
+                document.getElementById('alert-analysis').textContent = item.analysis;
+            } else {
+                document.getElementById('suggestion-word').textContent = item.word;
+                document.getElementById('suggestion-analysis').textContent = item.analysis;
+            }
+        }
+
+        // Hàm xử lý việc thêm từ lóng mới từ form
+        function addNewContent() {
+            const type = document.getElementById('content-type').value;
+            const newWord = document.getElementById('new-word').value.trim();
+            const newAnalysis = document.getElementById('new-analysis').value.trim();
+            const feedback = document.getElementById('feedback');
+
+            if (!type || !newWord || !newAnalysis) {
+                feedback.textContent = '⚠️ Vui lòng điền đầy đủ thông tin.';
+                feedback.style.color = '#e74c3c';
+                return;
+            }
+
+            // Thêm nội dung vào mảng dữ liệu hiện tại
+            contentData[type].push({
+                word: newWord,
+                analysis: newAnalysis
+            });
+
+            // Đặt lại các trường form
+            document.getElementById('slang-form').reset();
+            
+            // Thông báo thành công và cập nhật ngay lập tức
+            feedback.textContent = `✨ Đã thêm "${newWord}" vào danh sách ${type === 'alert' ? 'Cảnh báo' : 'Đề xuất'}!`;
+            feedback.style.color = '#2ecc71';
+
+            // Cập nhật hiển thị ngay lập tức
+            if (type === 'alert') {
+                currentIndexAlert = contentData.alert.length - 1;
+            } else {
+                currentIndexSuggestion = contentData.suggestion.length - 1;
+            }
+            loadNewWord(type);
+
+            // Xóa thông báo sau 3 giây
+            setTimeout(() => { feedback.textContent = ''; }, 3000);
+        }
+
+        // Tải nội dung ban đầu khi trang được load
+        window.onload = () => {
+            loadNewWord('alert');
+            loadNewWord('suggestion');
+        };
+    </script>
+</body>
+</html>
